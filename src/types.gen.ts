@@ -752,6 +752,43 @@ export type Transfer = {
     rating: number | null;
 };
 
+export type TeamRatingHistory = {
+    season: number;
+    /**
+     * UTC rating date (YYYY-MM-DD). Includes completed games that tipped off before 10:00 UTC on this date.
+     */
+    date: string;
+    teamId: number;
+    team: string;
+    conference: string;
+    /**
+     * `published` rows were captured by the daily job.
+     * `replay` rows were rebuilt later and may include late results or corrections.
+     */
+    series: 'published' | 'replay';
+    /**
+     * Games used in the adjusted efficiency ratings. Zero for SRS-only rows.
+     */
+    games: number;
+    offensiveRating: number | null;
+    defensiveRating: number | null;
+    netRating: number | null;
+    srs: number | null;
+    rankings: {
+        net: number | null;
+        defense: number | null;
+        offense: number | null;
+    };
+    /**
+     * Change in net rating from 1, 7, and 30 days earlier. Null when no earlier snapshot exists.
+     */
+    netRatingChange: {
+        thirtyDays: number | null;
+        sevenDays: number | null;
+        oneDay: number | null;
+    };
+};
+
 export type SrsInfo = {
     season: number;
     teamId: number;
@@ -1769,6 +1806,39 @@ export type GetPortalTransfersResponses = {
 };
 
 export type GetPortalTransfersResponse = GetPortalTransfersResponses[keyof GetPortalTransfersResponses];
+
+export type GetRatingHistoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Filters results to the specified season.
+         */
+        season: number;
+        /**
+         * Filters results to the specified UTC rating date (YYYY-MM-DD). Required when team is not provided.
+         */
+        date?: string;
+        /**
+         * Filters results to the specified team name. Required when date is not provided.
+         */
+        team?: string;
+        /**
+         * Filters results to the specified conference abbreviation.
+         */
+        conference?: string;
+    };
+    url: '/ratings/history';
+};
+
+export type GetRatingHistoryResponses = {
+    /**
+     * Ok
+     */
+    200: Array<TeamRatingHistory>;
+};
+
+export type GetRatingHistoryResponse = GetRatingHistoryResponses[keyof GetRatingHistoryResponses];
 
 export type GetSrsData = {
     body?: never;
