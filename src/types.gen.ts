@@ -9,6 +9,62 @@ export type VenueInfo = {
     country: string | null;
 };
 
+export type MatchupGame = {
+    gameId: number;
+    season: number;
+    seasonType: string;
+    date: string;
+    startTimeTbd: boolean;
+    neutralSite: boolean;
+    venue: string | null;
+    team1Id: number;
+    team2Id: number;
+    team1Score: number | null;
+    team2Score: number | null;
+    homeTeamId: number | null;
+    winnerId: number | null;
+    winner: string | null;
+    scoreConflict: boolean;
+    team1HasProfile: boolean;
+    team2HasProfile: boolean;
+};
+
+export type Matchup = {
+    team1: string;
+    team2: string;
+    team1Id: number;
+    team2Id: number;
+    minSeason: number;
+    maxSeason: number;
+    team1Wins: number;
+    team2Wins: number;
+    unresolved: number;
+    unknownEligibilityGames: number;
+    scoreConflictGames: number;
+    games: Array<MatchupGame>;
+};
+
+export type TeamAts = {
+    season: number;
+    teamId: number;
+    team: string;
+    conference: string;
+    unknownEligibilityGames: number;
+    games: number;
+    atsWins: number;
+    atsLosses: number;
+    atsPushes: number;
+    avgCoverMargin: number | null;
+    eligibleGames: number;
+    unusableResultGames: number;
+    missingSpreadGames: number;
+    providerCounts: Array<{
+        games: number;
+        provider: string;
+        providerId: number;
+    }>;
+};
+
 export type DirectoryTeam = {
     id: number;
     sourceId: string | null;
@@ -1272,6 +1328,32 @@ export type ScoreboardGame = {
     };
 };
 
+export type TeamRecord = {
+    games: number;
+    wins: number;
+    losses: number;
+    unresolved: number;
+};
+
+export type TeamRecords = {
+    season: number;
+    teamId: number;
+    team: string;
+    conference: string;
+    unknownEligibilityGames: number;
+    total: TeamRecord;
+    conferenceGames: TeamRecord;
+    homeGames: TeamRecord;
+    awayGames: TeamRecord;
+    neutralSiteGames: TeamRecord;
+    regularSeason: TeamRecord;
+    postseason: TeamRecord;
+    unknownConferenceGames: number;
+    unknownLocationGames: number;
+    scoreConflictGames: number;
+    complete: boolean;
+};
+
 export type DraftTeam = {
     id: number;
     sourceId: number;
@@ -1345,6 +1427,80 @@ export type GetVenuesResponses = {
 };
 
 export type GetVenuesResponse = GetVenuesResponses[keyof GetVenuesResponses];
+
+export type GetMatchupData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The first team name. Provide either team1 or team1Id.
+         */
+        team1?: string;
+        /**
+         * The second team name. Provide either team2 or team2Id.
+         */
+        team2?: string;
+        /**
+         * Includes games in or after this season.
+         */
+        minSeason?: number;
+        /**
+         * Includes games in or before this season.
+         */
+        maxSeason?: number;
+        /**
+         * The first team's ID.
+         */
+        team1Id?: number;
+        /**
+         * The second team's ID.
+         */
+        team2Id?: number;
+    };
+    url: '/teams/matchup';
+};
+
+export type GetMatchupResponses = {
+    /**
+     * Ok
+     */
+    200: Matchup;
+};
+
+export type GetMatchupResponse = GetMatchupResponses[keyof GetMatchupResponses];
+
+export type GetTeamsAtsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The season to return.
+         */
+        season: number;
+        /**
+         * Filters results to the specified team name. Omit when using teamId.
+         */
+        team?: string;
+        /**
+         * Filters results to the specified conference abbreviation.
+         */
+        conference?: string;
+        /**
+         * Filters results to the specified team ID.
+         */
+        teamId?: number;
+    };
+    url: '/teams/ats';
+};
+
+export type GetTeamsAtsResponses = {
+    /**
+     * Ok
+     */
+    200: Array<TeamAts>;
+};
+
+export type GetTeamsAtsResponse = GetTeamsAtsResponses[keyof GetTeamsAtsResponses];
 
 export type GetDirectoryData = {
     body?: never;
@@ -2454,6 +2610,39 @@ export type GetScoreboardResponses = {
 };
 
 export type GetScoreboardResponse = GetScoreboardResponses[keyof GetScoreboardResponses];
+
+export type GetRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filters results to the specified season. Omit to return only seasons the team played.
+         */
+        season?: number;
+        /**
+         * Filters results to the specified team name. Omit when using teamId.
+         */
+        team?: string;
+        /**
+         * Filters results to the specified conference abbreviation.
+         */
+        conference?: string;
+        /**
+         * Filters results to the specified team ID.
+         */
+        teamId?: number;
+    };
+    url: '/records';
+};
+
+export type GetRecordsResponses = {
+    /**
+     * Ok
+     */
+    200: Array<TeamRecords>;
+};
+
+export type GetRecordsResponse = GetRecordsResponses[keyof GetRecordsResponses];
 
 export type GetDraftTeamsData = {
     body?: never;
