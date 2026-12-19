@@ -1058,6 +1058,303 @@ export type UserInfo = {
     products: Array<string>;
 };
 
+export type GameIssue = {
+    section: string;
+    reason: 'no_games' | 'no_source_rows' | 'incomplete_inputs' | 'zero_denominator' | 'unclassified_shots' | 'nonmember' | 'ambiguous' | 'unsafe_cutoff' | 'source_error';
+};
+
+export type GameParticipant = {
+    teamId: number | null;
+    school: string;
+    sourceId: string | null;
+    conferenceId: number | null;
+    conference: string | null;
+    member: boolean;
+    seed: number | null;
+    rank: number | null;
+    pollState: 'ranked' | 'unranked' | 'unavailable';
+    points: number | null;
+};
+
+export type ScheduleGame = {
+    gameId: number;
+    season: number;
+    seasonLabel: string;
+    seasonType: 'regular' | 'postseason';
+    basketballDate: string | null;
+    tipoff: string | null;
+    startTimeTbd: boolean;
+    status: 'scheduled' | 'in_progress' | 'final';
+    statusCheckedAt: string;
+    neutralSite: boolean;
+    conferenceGame: boolean;
+    tournament: string | null;
+    venue: {
+        state: string | null;
+        city: string | null;
+        name: string;
+        id: number;
+    } | null;
+    home: GameParticipant;
+    away: GameParticipant;
+    pollDate: string | null;
+    detailReason: 'final' | 'unresolved_participant' | 'date_unknown' | 'status_unconfirmed' | null;
+    broadcasts: Array<{
+        name: string;
+        type: string;
+    }>;
+    market: {
+        quoteAt: string | null;
+        awayMoneyline: number | null;
+        homeMoneyline: number | null;
+        total: number | null;
+        homeSpread: number | null;
+        provider: string;
+        providerId: number;
+    } | null;
+    issues: Array<GameIssue>;
+};
+
+export type GameSchedule = {
+    selection: 'today' | 'next' | 'explicit' | 'none';
+    date: string | null;
+    nextDate: string | null;
+    assembledAt: string;
+    coverage: {
+        affiliationConflicts: number;
+        unresolvedGames: number;
+        malformedGames: number;
+        visibleGames: number;
+    };
+    games: Array<ScheduleGame>;
+    nextCursor: string | null;
+};
+
+export type GameDetails = {
+    gameId: number;
+    season: number;
+    seasonLabel: string;
+    seasonType: 'regular' | 'postseason';
+    basketballDate: string | null;
+    tipoff: string | null;
+    startTimeTbd: boolean;
+    status: 'scheduled' | 'in_progress' | 'final';
+    statusCheckedAt: string;
+    neutralSite: boolean;
+    conferenceGame: boolean;
+    tournament: string | null;
+    venue: {
+        state: string | null;
+        city: string | null;
+        name: string;
+        id: number;
+    } | null;
+    home: GameParticipant;
+    away: GameParticipant;
+    pollDate: string | null;
+    detailReason: 'final' | 'unresolved_participant' | 'date_unknown' | 'status_unconfirmed' | null;
+};
+
+export type PreviewMeeting = {
+    gameId: number;
+    season: number;
+    basketballDate: string;
+    homeTeamId: number | null;
+    team1Id: number;
+    team2Id: number;
+    team1Score: number | null;
+    team2Score: number | null;
+    winnerId: number | null;
+    neutralSite: boolean;
+    scoreConflict: boolean;
+    opponentName: string | null;
+};
+
+export type PregameRest = {
+    previousGameId: number | null;
+    previousDate: string | null;
+    days: number | null;
+    backToBack: boolean | null;
+};
+
+export type PregameRatings = {
+    targetDate: string;
+    date: string | null;
+    series: 'published' | 'replay' | null;
+    createdAt: string | null;
+    createdBeforeCutoff: boolean | null;
+    games: number | null;
+    offense: number | null;
+    defense: number | null;
+    net: number | null;
+    offenseRank: number | null;
+    defenseRank: number | null;
+    netRank: number | null;
+    srs: number | null;
+};
+
+export type PregameFactors = {
+    effectiveFieldGoalPct: number | null;
+    turnoverPct: number | null;
+    offensiveReboundPct: number | null;
+    freeThrowRate: number | null;
+};
+
+export type PreviewShooting = {
+    coverage: Coverage;
+    trackedAttempts: number;
+    buckets: Array<ShotBucket>;
+};
+
+export type PreviewPlayer = {
+    athleteId: number;
+    name: string;
+    games: number;
+    minutes: number;
+    minutesPerGame: number | null;
+    pointsPerGame: number | null;
+    usagePct: number | null;
+    usageGames: number;
+};
+
+export type PreviewTeam = {
+    overall: CountRecord | null;
+    conference: CountRecord | null;
+    ats: {
+        unusableResultGames: number;
+        missingSpreadGames: number;
+        atsPushes: number;
+        atsLosses: number;
+        atsWins: number;
+        games: number;
+        eligibleGames: number;
+    } | null;
+    recentResults: Array<PreviewMeeting>;
+    rest: (PregameRest & {
+        provisional: boolean;
+    }) | null;
+    ratings: PregameRatings | null;
+    startElo: number | null;
+    statsSeason: number | null;
+    generatedAt: string | null;
+    efficiency: {
+        defense: PregameFactors;
+        offense: PregameFactors;
+        paceGames: number;
+        pace: number | null;
+        coverage: Coverage;
+    } | null;
+    shooting: PreviewShooting | null;
+    opponentShooting: PreviewShooting | null;
+    leaders: {
+        usage: Array<PreviewPlayer>;
+        scorers: Array<PreviewPlayer>;
+        coverage: Coverage;
+    } | null;
+};
+
+export type GameAnalysis = {
+    broadcasts: Array<{
+        name: string;
+        type: string;
+    }>;
+    market: {
+        quoteAt: string | null;
+        awayMoneyline: number | null;
+        homeMoneyline: number | null;
+        total: number | null;
+        homeSpread: number | null;
+        provider: string;
+        providerId: number;
+    } | null;
+    cutoffAt: string;
+    provisional: boolean;
+    home: PreviewTeam;
+    away: PreviewTeam;
+    series: {
+        meetings: Array<PreviewMeeting>;
+        streakWins: number;
+        streakTeamId: number | null;
+        unresolved: number;
+        team2Wins: number;
+        team1Wins: number;
+    } | null;
+};
+
+export type GamePreview = {
+    game: GameDetails;
+    assembledAt: string;
+    analysis: GameAnalysis | null;
+    issues: Array<GameIssue>;
+};
+
+export type PregameTeam = {
+    name: string;
+    member: boolean;
+    conferenceId: number | null;
+    conference: string | null;
+};
+
+export type PregameFeature = {
+    team: PregameTeam;
+    opponent: PregameTeam;
+    record: CountRecord & {
+        scoreConflicts: number;
+    };
+    efficiency: {
+        defense: PregameFactors;
+        offense: PregameFactors;
+        pace: number | null;
+        paceGames: number;
+        coveredGames: number;
+    };
+    recent: CountRecord & {
+        meanMargin: number | null;
+        scoredGames: number;
+    };
+    rest: PregameRest;
+    ratings: PregameRatings;
+    startElo: number | null;
+    market: {
+        unverifiedTotal: number | null;
+        unverifiedSpread: number | null;
+        observedAt: string | null;
+        total: number | null;
+        spread: number | null;
+        provider: string | null;
+        providerId: number | null;
+        timing: 'observed' | 'unverified' | 'missing';
+    };
+    issues: Array<{
+        reason: string;
+        section: string;
+    }>;
+    gameId: number;
+    teamId: number;
+    opponentId: number;
+    season: number;
+    seasonType: 'regular' | 'postseason';
+    tipoff: string;
+    basketballDate: string;
+    isHome: boolean;
+    neutralSite: boolean;
+    conferenceGame: boolean;
+    venueId: number | null;
+    origin: 'captured' | 'replay';
+    observedAt: string | null;
+    writtenAt: string;
+    targetAt: string;
+    cutoffAt: string;
+};
+
+export type PregameFeatures = {
+    season: number;
+    availability: 'available' | 'pending' | 'withheld' | null;
+    reason: 'scheduled' | 'time_tbd' | 'ineligible' | 'hidden' | 'invalid_pair' | 'fixture_changed' | 'missing_capture' | null;
+    rows: Array<PregameFeature>;
+    nextCursor: string | null;
+};
+
 export type GameStatus = 'scheduled' | 'in_progress' | 'final' | 'postponed' | 'cancelled';
 
 export type GameInfo = {
@@ -2405,6 +2702,89 @@ export type GetUserInfoResponses = {
 };
 
 export type GetUserInfoResponse = GetUserInfoResponses[keyof GetUserInfoResponses];
+
+export type GetGameScheduleData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The Eastern date to return (YYYY-MM-DD).
+         */
+        date?: string;
+        /**
+         * The nextCursor value from the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/games/schedule';
+};
+
+export type GetGameScheduleResponses = {
+    /**
+     * Ok
+     */
+    200: GameSchedule;
+};
+
+export type GetGameScheduleResponse = GetGameScheduleResponses[keyof GetGameScheduleResponses];
+
+export type GetGamePreviewData = {
+    body?: never;
+    path: {
+        /**
+         * The game ID.
+         */
+        gameId: number;
+    };
+    query?: never;
+    url: '/games/{gameId}/preview';
+};
+
+export type GetGamePreviewResponses = {
+    /**
+     * Ok
+     */
+    200: GamePreview;
+};
+
+export type GetGamePreviewResponse = GetGamePreviewResponses[keyof GetGamePreviewResponses];
+
+export type GetPregameFeaturesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The season to return.
+         */
+        season: number;
+        /**
+         * Filters results to the specified game ID.
+         */
+        gameId?: number;
+        /**
+         * Filters results to the specified team ID.
+         */
+        teamId?: number;
+        /**
+         * Filters results to the specified Eastern date (YYYY-MM-DD).
+         */
+        date?: string;
+        /**
+         * The nextCursor value from the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/games/pregame/features';
+};
+
+export type GetPregameFeaturesResponses = {
+    /**
+     * Ok
+     */
+    200: PregameFeatures;
+};
+
+export type GetPregameFeaturesResponse = GetPregameFeaturesResponses[keyof GetPregameFeaturesResponses];
 
 export type GetGamesData = {
     body?: never;
