@@ -640,6 +640,138 @@ export type SeasonShootingStats = {
     };
 };
 
+export type PlayerSeasonAssistedShot = {
+    attempted: number;
+    made: number;
+    pct: number | null;
+    assisted: number;
+    /**
+     * Percentage of made shots that were assisted.
+     */
+    assistedPct: number | null;
+};
+
+export type PlayerSeasonSummaryShot = {
+    attempted: number;
+    made: number;
+    pct: number | null;
+};
+
+export type PlayerSeasonShotProfile = {
+    /**
+     * Attributed field goal attempts, excluding free throws.
+     */
+    trackedShots: number;
+    /**
+     * Assisted field goals per 100 tracked shots.
+     */
+    assistedPct: number | null;
+    /**
+     * Attributed free throw attempts per 100 tracked shots.
+     */
+    freeThrowRate: number | null;
+    dunks: PlayerSeasonAssistedShot;
+    layups: PlayerSeasonAssistedShot;
+    tipIns: PlayerSeasonSummaryShot;
+    twoPointJumpers: PlayerSeasonAssistedShot;
+    threePointJumpers: PlayerSeasonAssistedShot;
+    freeThrows: PlayerSeasonSummaryShot;
+    /**
+     * Percentage of tracked shots by shot type.
+     */
+    attemptsBreakdown: {
+        threePointJumpers: number | null;
+        twoPointJumpers: number | null;
+        tipIns: number | null;
+        layups: number | null;
+        dunks: number | null;
+    };
+};
+
+/**
+ * Percentages are rounded to one decimal place. Undefined rates are null.
+ */
+export type PlayerSeasonSummary = {
+    season: number;
+    seasonLabel: string;
+    teamId: number;
+    team: string;
+    conference: string | null;
+    athleteId: number;
+    athleteSourceId: string;
+    name: string;
+    /**
+     * Blank when the position is unavailable.
+     */
+    position: string;
+    games: number;
+    starts: number;
+    minutes: number;
+    points: number | null;
+    turnovers: number | null;
+    fouls: number | null;
+    assists: number | null;
+    steals: number | null;
+    blocks: number | null;
+    usage: number | null;
+    offensiveRating: number | null;
+    defensiveRating: number | null;
+    netRating: number | null;
+    PORPAG: number | null;
+    effectiveFieldGoalPct: number | null;
+    /**
+     * Points divided by 2 × (FGA + 0.44 × FTA). A fraction in season stats and a percentage in summaries.
+     */
+    trueShootingPct: number | null;
+    assistsTurnoverRatio: number | null;
+    /**
+     * Box score free throw attempts per 100 field goal attempts.
+     */
+    freeThrowRate: number | null;
+    offensiveReboundPct: number | null;
+    fieldGoals: {
+        pct: number | null;
+        attempted: number | null;
+        made: number | null;
+    };
+    twoPointFieldGoals: {
+        pct: number | null;
+        attempted: number | null;
+        made: number | null;
+    };
+    threePointFieldGoals: {
+        pct: number | null;
+        attempted: number | null;
+        made: number | null;
+    };
+    freeThrows: {
+        pct: number | null;
+        attempted: number | null;
+        made: number | null;
+    };
+    rebounds: {
+        total: number | null;
+        defensive: number | null;
+        offensive: number | null;
+    };
+    winShares: {
+        totalPer40: number | null;
+        total: number | null;
+        defensive: number | null;
+        offensive: number | null;
+    };
+    /**
+     * Null if no field goal or free throw attempts were attributed to the player.
+     */
+    shooting: PlayerSeasonShotProfile | null;
+};
+
+export type PlayerSeasonSummaryPage = {
+    season: number;
+    rows: Array<PlayerSeasonSummary>;
+    nextCursor: string | null;
+};
+
 export type PlayerSeasonStats = {
     season: number;
     seasonLabel: string;
@@ -668,8 +800,14 @@ export type PlayerSeasonStats = {
     netRating: number | null;
     PORPAG: number | null;
     effectiveFieldGoalPct: number | null;
+    /**
+     * Points divided by 2 × (FGA + 0.44 × FTA). A fraction in season stats and a percentage in summaries.
+     */
     trueShootingPct: number | null;
     assistsTurnoverRatio: number | null;
+    /**
+     * Box score free throw attempts per 100 field goal attempts.
+     */
     freeThrowRate: number | null;
     offensiveReboundPct: number | null;
     fieldGoals: {
@@ -783,6 +921,27 @@ export type TeamRecruitingRanking = {
 export type TransferEligibility = 'Withdrawn' | 'TBD' | 'PendingAppeal' | 'SittingOne' | 'Immediate';
 
 export type Transfer = {
+    /**
+     * CBBD athlete ID, or null if the player could not be matched.
+     */
+    athleteId: number | null;
+    /**
+     * Both rosters confirm exact_both and normalized_both matches.
+     * An exact_origin match uses only the origin roster. A manual match was reviewed.
+     */
+    matchMethod: 'exact_both' | 'normalized_both' | 'exact_origin' | 'manual' | null;
+    /**
+     * Portal event time in UTC. May reflect a status change.
+     */
+    transferDate: string | null;
+    /**
+     * Expected season at the destination, usually the year after the portal cycle.
+     */
+    joiningSeason: number;
+    /**
+     * Whether the destination was reported or inferred from the roster.
+     */
+    destinationSource: 'reported' | 'roster' | null;
     id: number;
     sourceId: string;
     year: number;
@@ -792,9 +951,6 @@ export type Transfer = {
     origin: {
         conference: string | null;
         name: string | null;
-        /**
-         * *
-         */
         id: number | null;
     } | null;
     destination: {
@@ -954,6 +1110,30 @@ export type PlayInfo = {
 export type PlayTypeInfo = {
     id: number;
     name: string;
+};
+
+export type PlayerTeamStint = {
+    teamId: number;
+    team: string;
+    startSeason: number;
+    endSeason: number | null;
+};
+
+export type PlayerSearchResult = {
+    /**
+     * Use this ID as athleteId for game and season statistics.
+     */
+    id: number;
+    name: string;
+    position: string | null;
+    /**
+     * Most recent team, even when filtering by a previous team.
+     */
+    teamId: number;
+    team: string;
+    activeStartSeason: number;
+    activeEndSeason: number | null;
+    teamStints: Array<PlayerTeamStint>;
 };
 
 export type ShootingStats = {
@@ -2075,7 +2255,7 @@ export type GetTeamSeasonShootingStatsResponses = {
 
 export type GetTeamSeasonShootingStatsResponse = GetTeamSeasonShootingStatsResponses[keyof GetTeamSeasonShootingStatsResponses];
 
-export type GetPlayerSeasonStatsData = {
+export type GetPlayerSeasonSummaryData = {
     body?: never;
     path?: never;
     query: {
@@ -2083,6 +2263,55 @@ export type GetPlayerSeasonStatsData = {
          * The season to return.
          */
         season: number;
+        /**
+         * Filters results to the specified athlete ID.
+         */
+        athleteId?: number;
+        /**
+         * Filters results to the specified team name.
+         */
+        team?: string;
+        /**
+         * Filters results to the specified conference abbreviation.
+         */
+        conference?: string;
+        /**
+         * Filters results to the specified position abbreviation.
+         */
+        position?: string;
+        /**
+         * Includes players with at least this many minutes for the team.
+         */
+        minMinutes?: number;
+        /**
+         * Includes players with at least this many field goal attempts in the box scores.
+         */
+        minAttempts?: number;
+        /**
+         * The nextCursor value from the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/stats/player/summary';
+};
+
+export type GetPlayerSeasonSummaryResponses = {
+    /**
+     * Ok
+     */
+    200: PlayerSeasonSummaryPage;
+};
+
+export type GetPlayerSeasonSummaryResponse = GetPlayerSeasonSummaryResponses[keyof GetPlayerSeasonSummaryResponses];
+
+export type GetPlayerSeasonStatsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filters results to the specified season. Omit for the player's full career.
+         */
+        season?: number;
         /**
          * Filters results to the specified season type.
          */
@@ -2103,6 +2332,10 @@ export type GetPlayerSeasonStatsData = {
          * Includes games starting at or before this ISO 8601 timestamp.
          */
         endDateRange?: string;
+        /**
+         * Filters results to the specified athlete ID.
+         */
+        athleteId?: number;
     };
     url: '/stats/player/season';
 };
@@ -2224,7 +2457,7 @@ export type GetPortalTransfersData = {
     path?: never;
     query?: {
         /**
-         * Filters results to the specified transfer season.
+         * Filters results to the specified portal cycle.
          */
         year?: number;
         /**
@@ -2579,6 +2812,39 @@ export type GetPlayTypesResponses = {
 };
 
 export type GetPlayTypesResponse = GetPlayTypesResponses[keyof GetPlayTypesResponses];
+
+export type SearchPlayersData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * A full or partial name containing at least three letters or digits.
+         */
+        searchTerm: string;
+        /**
+         * Filters results to players on a roster in the specified season.
+         */
+        season?: number;
+        /**
+         * Filters results to the specified team name.
+         */
+        team?: string;
+        /**
+         * Filters results to the specified position abbreviation.
+         */
+        position?: string;
+    };
+    url: '/player/search';
+};
+
+export type SearchPlayersResponses = {
+    /**
+     * Ok
+     */
+    200: Array<PlayerSearchResult>;
+};
+
+export type SearchPlayersResponse = SearchPlayersResponses[keyof SearchPlayersResponses];
 
 export type GetLineupsByTeamSeasonData = {
     body?: never;
@@ -2957,6 +3223,10 @@ export type GetGamePlayersData = {
          * Filters results to the specified tournament, such as NCAA or NIT.
          */
         tournament?: string;
+        /**
+         * Filters results to the specified athlete ID.
+         */
+        athleteId?: number;
     };
     url: '/games/players';
 };
