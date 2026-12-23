@@ -2744,7 +2744,7 @@ export type GetPlaysByDateData = {
     path?: never;
     query: {
         /**
-         * The date to return in ISO 8601 format (YYYY-MM-DD).
+         * The date to return (YYYY-MM-DD).
          */
         date: string;
         /**
@@ -2752,7 +2752,7 @@ export type GetPlaysByDateData = {
          */
         shootingPlaysOnly?: boolean;
         /**
-         * Shifts the date range by this number of hours from UTC.
+         * Hours to add to midnight UTC. Defaults to 0.
          */
         utcOffset?: number;
     };

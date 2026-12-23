@@ -448,7 +448,7 @@ export const getPlaysByTeam = <ThrowOnError extends boolean = false>(options: Op
 };
 
 /**
- * Returns all recorded plays for a UTC date.
+ * Returns all recorded plays for games starting on a UTC date.
  */
 export const getPlaysByDate = <ThrowOnError extends boolean = false>(options: Options<GetPlaysByDateData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetPlaysByDateResponse, unknown, ThrowOnError>({
